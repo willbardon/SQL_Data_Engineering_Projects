@@ -2,7 +2,12 @@
 
 -- We keep data marts in their own schema separate from the warehouse:
 
+DROP SCHEMA IF EXISTS flat_mart CASCADE;
+
 CREATE SCHEMA IF NOT EXISTS flat_mart;
+
+SELECT '=== Loading Flat Mart ===' AS info;
+CREATE OR REPLACE TABLE flat_mart.job_postings AS
 
 SELECT
     jpf.job_id,
@@ -27,7 +32,7 @@ SELECT
     ARRAY_AGG(
         STRUCT_PACK(
             type := sd.type,
-            name := sd.skill
+            name := sd.skills
         )
     ) AS skills_and_types
 
@@ -38,3 +43,8 @@ FROM
     LEFT JOIN skills_job_dim AS sjd ON jpf.job_id = sjd.job_id
     LEFT JOIN skills_dim AS sd ON sjd.skill_id = sd.skill_id
 GROUP BY ALL;
+
+SELECT 'Flat Mart Job Postings' AS table_name, COUNT(*) As record_count FROM flat_mart.job_postings;
+
+SELECT '=== Flat Mart Sample ===' AS info;
+SELECT * FROM flat_mart.job_postings LIMIT 10;
